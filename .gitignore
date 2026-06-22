@@ -1,0 +1,44 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.tmp/
+.env
+data/
+*.pyc
+
+# Python cache and test artifacts
+*.pyo
+*.pyd
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Local databases, logs, and runtime output
+*.db
+*.sqlite
+*.sqlite3
+*.log
+server.out.log
+server.err.log
+
+# Frontend dependencies and build output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local personal/test materials
+测试/
+龙之谷/
+tests/
+scripts/
+docs/
+AGENTS.md
+学习的知识.txt
