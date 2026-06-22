@@ -1,244 +1,237 @@
-# 个人学习助手 RAG
+<div align="center">
 
-这是一个面向个人学习资料的 RAG 问答项目。用户可以导入 `.txt` / `.md` / `.docx` / `.pptx` 学习资料，系统会切片、向量化、检索相关片段，并基于资料生成回答和引用来源。
+# Personal Learning RAG Assistant
 
-## 当前版本
+**面向个人学习资料的本地优先 RAG 问答系统**
 
-V2：后端 RAG 问答 + 前端学习工作台。
+导入自己的文档，获得基于资料的回答、可追溯引用与完整检索过程。
 
-已实现：
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![Frontend](https://img.shields.io/badge/Frontend-Vanilla%20JS-F7DF1E?logo=javascript&logoColor=111)
+![Storage](https://img.shields.io/badge/Storage-SQLite-003B57?logo=sqlite&logoColor=white)
+![Mode](https://img.shields.io/badge/Mode-Local--first-2E7D32)
 
-- 导入 `学习的知识.txt`
-- 上传 `.txt` / `.md` / `.docx` / `.pptx`
-- 批量导入 D 盘文件夹内的学习资料
-- 文档 MD5 去重
-- 文档解析 metadata：章节标题、PPT 幻灯片编号、元素类型
-- 文本清洗与 chunk 切片
-- 按标题/段落优先的结构化 chunk 切片
-- 调用大模型生成 `document_profile`：摘要、核心知识点、关键词、学习点、可能考试点
-- 本地向量检索 + 关键词混合检索
-- 最低相关度过滤，避免明显无关资料硬匹配
-- 一个学习助手入口，后台自动路由到资料概览、RAG、普通回答或澄清问题
-- `/api/search` 检索调试
-- `/api/chat` 问答接口
-- 回答引用来源
-- 静态前端工作台
+</div>
 
-没有配置大模型 API key 时，系统会返回检索依据式回答，保证项目可以本地演示。配置 OpenAI-compatible API 后，`/api/chat` 会调用大模型生成自然语言回答。
+## 项目简介
 
-## 运行
+Personal Learning RAG Assistant 是一个面向个人学习场景的轻量 RAG 项目。它可以导入学习资料，保留章节、列表和表格等结构信息，通过混合检索找到相关证据，再生成尽量忠于资料的回答。
+
+项目不只返回答案，还会展示引用位置、原文片段和检索 trace，帮助判断问题究竟出在“没有检索到”，还是“模型没有答好”。即使没有配置大模型 API，也可以使用本地 hash embedding 和检索依据式回答运行完整流程。
+
+## 功能亮点
+
+- **结构化文档解析**：支持 `.txt`、`.docx`，识别标题、正文、编号列表和表格行。
+- **混合检索**：组合向量相似度、关键词匹配和结构分数。
+- **轻量 Agentic RAG**：通过 router、rewriter、grounding、policy、controller 组织问答决策。
+- **多轮上下文追问**：将“那它有哪些类型？”改写成完整检索问题，并继承相关文档范围。
+- **资料支撑判断**：区分直接支持、可推导、弱相关和不支持，减少强行引用。
+- **可追溯引用**：回答返回文件名、章节、片段编号、来源位置和原文片段。
+- **检索调试面板**：展示 route、rewritten query、匹配分数、命中词和 used sources。
+- **文档管理**：支持批量导入、MD5 去重、重复文档检查、重新构建索引和资料概览生成。
+- **无 API 降级运行**：未配置外部模型时仍可完成导入、检索和本地回答。
+
+## 为什么不只是一个聊天壳
+
+这个项目把一次学习问答拆成了可观察的决策链：
+
+```mermaid
+flowchart LR
+    A[导入学习资料] --> B[结构化解析]
+    B --> C[Chunk + Metadata]
+    C --> D[Embedding 与索引]
+    Q[用户问题] --> E[路由与追问改写]
+    E --> F[混合检索]
+    D --> F
+    F --> G[资料支撑判断]
+    G --> H[回答策略]
+    H --> I[LLM 或本地降级回答]
+    I --> J[答案 + 引用 + Trace]
+```
+
+核心设计目标：
+
+1. 资料支持时，回答必须带可核对的来源。
+2. 资料不足时，明确说明边界，不把邻近内容硬拼成答案。
+3. 上下文追问先改写成完整问题，再进入检索链路。
+4. 检索结果和最终引用分开保留，方便调试来源筛选。
+
+## 技术栈
+
+| 层级 | 技术 |
+|---|---|
+| API | FastAPI、Pydantic |
+| 文档解析 | Python 标准库、OOXML 解析 |
+| 检索 | 本地 hash embedding / DashScope embedding、关键词检索、余弦相似度 |
+| 模型调用 | OpenAI-compatible Chat Completions API |
+| 存储 | SQLite、JSON document profiles |
+| 前端 | HTML、CSS、Vanilla JavaScript |
+
+## 快速开始
+
+### 1. 克隆项目
 
 ```powershell
-cd D:\kf\xiangmu
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+git clone https://github.com/amanofGod/personal-rag-learning-assistant.git
+cd personal-rag-learning-assistant
+```
+
+### 2. 创建虚拟环境
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+### 3. 启动服务
+
+```powershell
+python -m uvicorn app.main:app --reload
 ```
 
 打开：
 
-```text
-http://127.0.0.1:8000
+- 应用界面：<http://127.0.0.1:8000/>
+- API 文档：<http://127.0.0.1:8000/docs>
+- 健康检查：<http://127.0.0.1:8000/api/health>
+
+首次启动会自动创建本地 `data/` 目录和 SQLite 数据库。它们已被 `.gitignore` 排除，不会提交到仓库。
+
+## 模型与 Embedding 配置
+
+不配置任何 API key 时，系统自动使用本地 hash embedding，并返回检索依据式回答。
+
+需要自然语言生成或更强 embedding 时，复制环境变量示例：
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-接口文档：
+`.env` 示例：
 
-```text
-http://127.0.0.1:8000/docs
-```
-
-## 配置大模型
-
-有两种方式。
-
-### 方式一：网页里临时填写
-
-打开首页，点击右上角“模型设置”，填写：
-
-```text
-供应商
-Base URL
-Model
-API Key
-```
-
-这个配置只保存在当前浏览器会话里，不写入 `.env`、数据库或项目文件。适合本地演示和调试。
-
-### 方式二：项目环境变量
-
-复制 `.env.example` 为 `.env`，然后填入自己的密钥。
-
-```text
+```dotenv
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_API_KEY=your-api-key-here
 LLM_MODEL=gpt-4o-mini
+
+EMBEDDING_PROVIDER=dashscope
+EMBEDDING_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+EMBEDDING_MODEL=text-embedding-v4
+EMBEDDING_DIMENSIONS=1024
+DASHSCOPE_API_KEY=your-dashscope-api-key-here
 ```
 
-不要把真实 `.env` 或 API key 发给别人，也不要提交到公开仓库。
+也可以在网页的“模型设置”中临时填写 OpenAI-compatible 配置。浏览器配置不会写入项目文件。
 
-## 核心流程
+> [!IMPORTANT]
+> 不要提交 `.env`、API key、数据库、上传资料或索引文件。项目默认已通过 `.gitignore` 排除这些内容。
+
+## 使用流程
+
+1. 上传 `.txt` 或 `.docx` 学习资料，或者扫描并批量导入本地文件夹。
+2. 等待文档完成解析、切片和索引。
+3. 在同一个学习助手入口提问，无需手动选择回答模式。
+4. 查看回答下方的来源位置和原文片段。
+5. 需要排查效果时，打开右侧处理过程与检索调试信息。
+
+示例问题：
 
 ```text
-学习资料
-  -> 文档去重
-  -> 文档元素解析
-  -> 保留标题/幻灯片等 metadata
-  -> 结构化 chunk 切片
-  -> embedding
-  -> 同时生成 document_profile（需要大模型 API）
-  -> 用户提问
-  -> 后台自动路由
-  -> document_profile / 混合检索 / 普通回答 / 澄清问题
-  -> 生成回答
-  -> 返回引用来源
+这份资料主要讲了什么？
+NAT 有什么作用？
+那它有哪些常见类型？
+RIP 和 OSPF 有什么区别？
+这个为什么需要路由引入？
 ```
 
-## 检索调试
-
-开启“显示右侧检索调试面板”后，检索结果会展示：
+## 自动路由与回答策略
 
 ```text
-final_score
-vector_score
-keyword_score
-matched_terms
-来源 metadata
+资料整体问题    -> document_profile
+资料细节问题    -> RAG 检索
+上下文追问      -> 改写为完整问题后检索
+资料可推导问题  -> RAG + 推理边界说明
+资料外问题      -> 普通回答，并标注未基于资料
+歧义问题        -> 先向用户澄清
 ```
 
-这可以用来判断一次 RAG 问答到底是“检索没搜到”，还是“模型生成没答好”。
+Grounding 类型：
 
-## 学习助手自动路由
+| 类型 | 含义 |
+|---|---|
+| `rag_direct` | 资料直接支持答案 |
+| `rag_inferred` | 可以依据资料进行有限推导 |
+| `weak_context` | 只有弱相关证据 |
+| `unsupported` | 资料不支持该问题 |
 
-用户界面只保留一个“学习助手”。后台会自动判断问题应该走哪条路径：
+## 主要 API
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/api/health` | 健康检查 |
+| `GET` | `/api/documents` | 文档列表 |
+| `POST` | `/api/documents/ingest` | 上传并导入文档 |
+| `POST` | `/api/documents/scan-folder` | 扫描本地文件夹 |
+| `POST` | `/api/documents/import-batch` | 创建批量导入任务 |
+| `POST` | `/api/documents/{id}/reindex` | 重新解析并构建索引 |
+| `POST` | `/api/search` | 独立检索调试 |
+| `POST` | `/api/chat` | 学习助手问答 |
+
+完整请求模型和返回字段请查看 FastAPI 自动文档：<http://127.0.0.1:8000/docs>。
+
+## 项目结构
 
 ```text
-文档整体问题    -> document_profile
-文档细节问题    -> RAG 检索
-上下文追问      -> 先改写成完整问题，再继续路由
-资料可推导问题  -> RAG + 推理说明
-资料外通用问题  -> 普通回答，并标注未基于资料
-不明确问题      -> 先问澄清
+personal-rag-learning-assistant/
+├── app/
+│   ├── agent/          # 路由、改写、支撑判断与回答策略
+│   ├── chat/           # 模型调用、提示词与回答生成
+│   ├── core/           # 配置与项目路径
+│   ├── documents/      # 文档解析、切片、导入与资料概览
+│   ├── retrieval/      # Embedding 与混合检索
+│   ├── storage/        # SQLite 数据访问
+│   └── main.py         # FastAPI 接口与主问答流程
+├── frontend/
+│   ├── src/
+│   │   ├── app.js
+│   │   └── styles.css
+│   └── index.html
+├── .env.example
+├── requirements.txt
+└── README.md
 ```
 
-导入资料时，系统会先建立 RAG 索引；如果配置了 OpenAI-compatible 大模型 API，还会生成 `document_profile`：
+## 数据与隐私
 
-```text
-title
-summary
-outline
-core_points
-keywords
-study_points
-possible_exam_points
-```
+- 上传文件、索引、数据库和 document profiles 默认保存在本地 `data/`。
+- 项目不会把真实 API key 写入仓库。
+- 只有在配置外部 LLM 或 embedding 服务时，相关请求才会发送给对应服务商。
+- 从外部文件夹批量导入时，系统只读取支持的文件，不修改原始资料。
 
-`possible_exam_points` 是系统根据资料推测的学习/考试关注点，不代表老师明确划重点。没有配置模型或生成失败时，文档仍会导入成功，资料概览状态会显示为“待生成”或“生成失败”。
+## 当前边界
 
-每次回答的“处理过程”里会显示：
+- 当前正式支持 `.txt` 和 `.docx`；PDF、Markdown、PPTX 尚未支持。
+- 对话状态保存在当前进程内，服务重启后不会保留。
+- 内置规则适合个人学习和本地演示，不等同于生产级多租户服务。
+- 未内置用户鉴权、任务队列和分布式向量数据库。
 
-```text
-route
-profile_used
-route_reason
-retrieval_action
-grounding_type
-policy_action
-```
+## Roadmap
 
-用于说明本次问题走的是资料概览、RAG 检索、普通回答，还是澄清问题。
+- [ ] 支持 PDF、Markdown 和 PPTX
+- [ ] 持久化问答历史与会话状态
+- [ ] 引入可选 reranker
+- [ ] 增加 API 鉴权与多用户隔离
+- [ ] 增加 Docker Compose 部署方案
+- [ ] 扩展自动化 RAG 评测集
 
-## 轻量 Agentic RAG
+## 适合谁
 
-后端加入了轻量 Agent 决策层，不引入复杂框架，主要由五部分组成：
+- 希望把课程资料、复习笔记变成可问答知识库的学习者
+- 想理解完整 RAG 数据流，而不只调用一个聊天接口的开发者
+- 需要观察检索、来源筛选和回答策略的 RAG 初学者
 
-```text
-router      判断问题类型
-rewriter    根据最近对话改写上下文追问
-grounding   判断资料支撑程度
-policy      选择回答策略
-controller  串联 profile、路由、改写、检索、支撑判断和策略
-```
+---
 
-资料支撑类型：
-
-```text
-rag_direct    资料直接支持
-rag_inferred  基于资料概念可推导
-weak_context  资料弱相关
-unsupported   资料不支持
-```
-
-处理过程里会显示：
-
-```text
-route
-profile_used
-grounding_type
-evidence_quality
-policy_action
-route_reason
-grounding_reason
-retrieval_action
-original_query
-rewritten_query
-rewrite_reason
-```
-
-这用于解决两个问题：
-
-- 资料没有原句但可推导时，不要死板拒答。
-- 资料无关时，不要硬凑成基于资料的答案。
-- 用户追问“这个为什么要引入”时，如果上一轮明确在聊 RIP/OSPF 或 TCP/UDP，就先改写成完整问题再检索；如果上下文不明确，就先问清楚，不乱猜。
-
-可以这样验证上下文追问：
-
-```text
-RIP 和 OSPF 为什么要互相引入？
-这个为什么要引入？
-```
-
-第二问的处理过程里应显示 `retrieval_action = rewrite_and_search`，`rewritten_query = RIP 和 OSPF 为什么需要双向路由引入？`。
-
-如果直接问：
-
-```text
-这个为什么要引入？
-```
-
-系统应走 `clarify` 路由，先问“这个”指的是什么，而不是随便拿一段资料回答。
-
-## 主要接口
-
-```text
-GET  /api/health
-GET  /api/documents
-POST /api/documents/ingest
-POST /api/documents/ingest-local
-POST /api/documents/ingest-folder
-POST /api/search
-POST /api/chat
-```
-
-## 导入考试复习资料
-
-首页左侧有“批量导入文件夹”。可以填入：
-
-```text
-D:\good job\大三下\网络测试与评价\小课复习\小课复习
-```
-
-点击“导入文件夹”后，系统会递归读取其中的 `.txt`、`.md`、`.docx`、`.pptx` 文件。`~$` 开头的 Office 临时文件会跳过，不会修改原始资料。
-
-导入后可以这样验证：
-
-```text
-网络测试与评价有哪些常见复习重点？
-RIP 和 OSPF 的区别是什么？
-路由引入一般解决什么问题？
-```
-
-## 下一步
-
-- 支持 PDF 和旧版 `.doc` / `.ppt`
-- 增加问答历史
-- 增加更强的 embedding 模型
-- 用 Docker Compose 接 MongoDB / Elasticsearch
-- 增加 API Token 鉴权
+如果这个项目对你有帮助，可以点一个 Star。更重要的是：拿自己的资料跑一遍，然后从 trace 里看看系统为什么这样回答。

@@ -6,11 +6,12 @@ from dotenv import load_dotenv
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(WORKSPACE_ROOT / ".env")
-DASHSCOPE_ENV_FILE = Path(os.getenv("DASHSCOPE_ENV_FILE", r"D:\good job\agent\.env"))
+DASHSCOPE_ENV_FILE_VALUE = os.getenv("DASHSCOPE_ENV_FILE")
+DASHSCOPE_ENV_FILE = Path(DASHSCOPE_ENV_FILE_VALUE) if DASHSCOPE_ENV_FILE_VALUE else None
 
 
-def _read_env_file_value(path: Path, key: str) -> str | None:
-    if not path.exists() or not path.is_file():
+def _read_env_file_value(path: Path | None, key: str) -> str | None:
+    if path is None or not path.exists() or not path.is_file():
         return None
     for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
         stripped = line.strip()
