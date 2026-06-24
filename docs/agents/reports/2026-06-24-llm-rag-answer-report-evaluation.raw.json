@@ -1,0 +1,689 @@
+{
+  "tested_at": "2026-06-24T15:16:16",
+  "run_id": "b8d6d1c5",
+  "material_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+  "health": {
+    "status_code": 200,
+    "payload": {
+      "status": "ok"
+    }
+  },
+  "index_status_code": 200,
+  "settings": {
+    "server_llm_configured": true,
+    "default_model": "mimo-v2.5-pro"
+  },
+  "llm_test": {
+    "ok": true,
+    "message": "连接成功，大模型已返回响应。",
+    "model": "mimo-v2.5-pro",
+    "reply_preview": "",
+    "elapsed_ms": 7869
+  },
+  "ingest_status_code": 200,
+  "ingest_payload": {
+    "document_id": 238,
+    "created": true,
+    "status": "ready",
+    "chunk_count": 15,
+    "profile": {
+      "schema_version": 1,
+      "document_id": 238,
+      "status": "ready",
+      "title": "网络技术、Docker 与 OpenStack 学习资料",
+      "summary": "本资料涵盖 NAT 技术、Docker 基础、网络管理功能、SNMP 简介、OpenStack 排错以及 RAG 学习助手等内容，重点介绍概念、作用、类型、关系、功能组成及常见问题排查方法。",
+      "outline": [
+        "NAT 技术：作用、类型、常见问题解答",
+        "Docker 基础概念与命令：Image、Container、Dockerfile 概念及关系",
+        "网络管理五大功能：故障管理、配置管理、性能管理、安全管理、计费管理",
+        "SNMP 简介：定义、组成及协议性质",
+        "OpenStack 排错：常见错误、创建云主机失败原因及排错步骤",
+        "RAG 学习助手：工作原理、适用场景及回答依据"
+      ],
+      "core_points": [
+        "NAT 的作用包括地址转换、内网访问公网、节省公网 IP、隐藏内网结构",
+        "NAT 类型：静态 NAT、动态 NAT、PAT",
+        "Docker 中 Image 是模板，Container 是运行实例，Dockerfile 是构建镜像的说明书",
+        "Dockerfile 用于固化 RAG 项目依赖和启动命令为 Docker 镜像，便于部署",
+        "网络管理五大功能：故障管理、配置管理、性能管理、安全管理、计费管理",
+        "SNMP 是网络管理协议，由管理站、代理程序和 MIB 组成",
+        "OpenStack 常见错误包括 Connection refused、Timeout、Unauthorized 等",
+        "OpenStack 创建云主机失败原因：服务异常、连接失败、认证失败、网络配置错误、资源不足等",
+        "OpenStack 排错步骤：先看服务状态、端口监听、日志",
+        "RAG 通过检索知识库相关资料片段作为上下文生成回答，适合回答资料内问题"
+      ],
+      "keywords": [
+        "NAT",
+        "Docker",
+        "Image",
+        "Container",
+        "Dockerfile",
+        "网络管理",
+        "SNMP",
+        "OpenStack",
+        "RAG",
+        "排错"
+      ],
+      "study_points": [
+        "NAT 技术的作用和常见类型",
+        "Docker 镜像、容器和 Dockerfile 的区别与关系",
+        "网络管理五大功能的定义和用途",
+        "SNMP 协议的组成和性质",
+        "OpenStack 常见错误及创建云主机失败的原因",
+        "OpenStack 排错的基本步骤：检查服务状态、端口监听、日志",
+        "RAG 学习助手的工作原理和适用场景"
+      ],
+      "possible_exam_points": [
+        "解释 NAT 的作用和类型",
+        "说明 Docker 中 Image、Container 和 Dockerfile 的概念与区别",
+        "列举网络管理五大功能及其具体作用",
+        "描述 SNMP 协议的组成和是否为路由协议",
+        "分析 OpenStack 创建云主机失败的可能原因",
+        "概述 OpenStack 排错的步骤和依据",
+        "阐述 RAG 学习助手如何回答问题及引用来源的意义"
+      ],
+      "note": "possible_exam_points 是系统根据资料推测的学习/考试关注点，不代表老师明确划重点。"
+    }
+  },
+  "records": [
+    {
+      "index": 1,
+      "kind": "整体概览",
+      "question": "这份资料主要讲了什么？",
+      "status_code": 200,
+      "answer": "还没有可用的资料概览。导入资料后可以先做 RAG 细节问答；如果要回答资料整体问题，需要先生成 document_profile。",
+      "used_llm": false,
+      "sources": [],
+      "trace": {
+        "route": "profile_overview",
+        "rewritten_query": null,
+        "is_followup": false,
+        "inherited_document": null,
+        "used_sources": 0,
+        "retrieved_count": 0,
+        "fallback": true,
+        "fallback_reason": "profile_not_ready",
+        "answer_generation": "profile_overview",
+        "grounding_type": "profile",
+        "policy_action": "profile_not_ready",
+        "llm_used": false
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "学习助手_RAG综合测试资料.txt",
+          "section_title": "一、资料说明",
+          "chunk_index": 6,
+          "score": 0.3376,
+          "snippet": "1. 读懂整份资料的主题。\n2. 总结资料主要内容。\n3. 提取核心知识点和学习重点。\n4. 根据资料回答具体细节问题。\n5. 处理上下文追问，比如“这个为什么要引入？”\n6. 区分资料内问题和资料外问题。\n7. 不把无关资料强行当成引用来源。\n8. 对“可能考试点”进行系统推测时，明确说明这不是老师原文划重点。"
+        },
+        {
+          "document_name": "学习助手_RAG综合测试资料.txt",
+          "section_title": "一、资料说明",
+          "chunk_index": 5,
+          "score": 0.2894,
+          "snippet": "本资料是一份计算机网络复习资料，主要用于测试学习助手是否能完成以下任务："
+        },
+        {
+          "document_name": "rag_learning_material.docx",
+          "section_title": "1. RAG 是什么：一句话理解",
+          "chunk_index": 8,
+          "score": 0.276,
+          "snippet": "知识来源｜主要依赖模型训练时学到的知识｜优先依赖你上传或接入的资料"
+        }
+      ],
+      "result": "fail",
+      "failure_reason": "整体概览没有形成有效回答，只提示需要先生成 document_profile。",
+      "next_step": "让 profile 未就绪时也能基于检索片段生成概览。"
+    },
+    {
+      "index": 2,
+      "kind": "直接事实",
+      "question": "NAT 有什么作用？",
+      "status_code": 200,
+      "answer": "NAT（网络地址转换）的主要作用包括以下几个方面：首先，它能进行地址转换，将内网使用的私有IP地址转换为公网IP地址，这样内部设备就能访问互联网。其次，它让内网可以正常连接到公网，实现对外通信。此外，NAT有助于节省公网IP地址，因为多个内部设备可以共享一个公网IP，减少了公网IP的消耗。最后，它还能隐藏内网结构，保护内部网络的隐私和安全，因为外界只能看到转换后的公网地址，无法直接探测内网布局。",
+      "used_llm": true,
+      "sources": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 2,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 九、NAT 技术 · 正文",
+          "source_snippet": "NAT 有什么作用？NAT 可以做地址转换，让内网访问公网，节省公网 IP。"
+        },
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 0,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 九、NAT 技术 · 正文",
+          "source_snippet": "NAT 的作用包括地址转换、让内网访问公网、节省公网 IP、隐藏内网结构。"
+        }
+      ],
+      "trace": {
+        "route": "rag",
+        "rewritten_query": null,
+        "is_followup": false,
+        "inherited_document": null,
+        "used_sources": 2,
+        "retrieved_count": 5,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "rag_with_llm",
+        "grounding_type": "rag_direct",
+        "policy_action": "answer_with_sources",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 2,
+          "score": 0.8129,
+          "snippet": "NAT 有什么作用？NAT 可以做地址转换，让内网访问公网，节省公网 IP。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_0cee83b0.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 3,
+          "score": 0.8129,
+          "snippet": "NAT 有什么作用？NAT 可以做地址转换，让内网访问公网，节省公网 IP。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 3,
+          "score": 0.8129,
+          "snippet": "NAT 有什么作用？NAT 可以做地址转换，让内网访问公网，节省公网 IP。"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    },
+    {
+      "index": 3,
+      "kind": "上下文追问",
+      "question": "那它有哪些类型？",
+      "status_code": 200,
+      "answer": "NAT 的常见类型包括：静态 NAT、动态 NAT 和 PAT。\n\n简单来说：\n静态 NAT：内网的一个私有 IP 地址固定映射到一个公网 IP 地址，常用于需要从外网稳定访问内网服务器的场景。\n动态 NAT：内网主机访问公网时，从一组公网 IP 地址池中临时分配一个 IP 来使用，会话结束后会归还。\nPAT（端口地址转换）：也叫 NAT 重载，允许多个内网主机共用一个公网 IP，通过端口号来区分不同连接，这是家庭和小企业网络中最常用的方式。",
+      "used_llm": true,
+      "sources": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 1,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 九、NAT 技术 · 正文",
+          "source_snippet": "NAT 常见类型包括：静态 NAT、动态 NAT、PAT。"
+        },
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 0,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 九、NAT 技术 · 正文",
+          "source_snippet": "NAT 的作用包括地址转换、让内网访问公网、节省公网 IP、隐藏内网结构。"
+        },
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 2,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 九、NAT 技术 · 正文",
+          "source_snippet": "NAT 有什么作用？NAT 可以做地址转换，让内网访问公网，节省公网 IP。"
+        }
+      ],
+      "trace": {
+        "route": "rag",
+        "rewritten_query": "NAT 有哪些常见类型？",
+        "is_followup": true,
+        "inherited_document": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+        "used_sources": 3,
+        "retrieved_count": 3,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "rag_with_llm",
+        "grounding_type": "rag_direct",
+        "policy_action": "answer_with_sources",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 1,
+          "score": 0.3138,
+          "snippet": "NAT 常见类型包括：静态 NAT、动态 NAT、PAT。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_0cee83b0.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 2,
+          "score": 0.3138,
+          "snippet": "NAT 常见类型包括：静态 NAT、动态 NAT、PAT。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "九、NAT 技术",
+          "chunk_index": 2,
+          "score": 0.3138,
+          "snippet": "NAT 常见类型包括：静态 NAT、动态 NAT、PAT。"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    },
+    {
+      "index": 4,
+      "kind": "对比问答",
+      "question": "Docker 镜像和容器有什么区别？",
+      "status_code": 200,
+      "answer": "Docker 镜像和容器是 Docker 中两个核心概念，它们之间的关系可以用一个简单的比喻来理解：镜像就像一个“菜谱”，而容器则是根据这个菜谱做出来的“菜”。\n\nDocker 镜像（Image）：这是一个只读的模板，包含了运行应用程序所需的所有内容，比如代码、运行时环境、库、配置文件等。你可以把它想象成一个静态的蓝图或快照，它本身不能直接运行，但可以用来创建多个相同的容器。\nDocker 容器（Container）：这是从镜像启动后生成的实例。容器是动态的、可运行的进程，它有自己的文件系统、网络和生命周期（可以启动、停止、重启或删除）。每个容器都是隔离的，就像一个个独立的小房间，运行在镜像的基础上。\n\n主要区别：镜像是静态的存储对象，用于定义和打包应用；而容器是镜像的运行版本，是实际执行任务的实体。简单说，镜像是“模板”，容器是“运行后的实例”。",
+      "used_llm": true,
+      "sources": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 5,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 六、Docker 基础概念与命令 · 正文",
+          "source_snippet": "Docker 镜像和容器有什么区别？Image 是模板，Container 是运行后的实例。"
+        }
+      ],
+      "trace": {
+        "route": "rag",
+        "rewritten_query": null,
+        "is_followup": false,
+        "inherited_document": null,
+        "used_sources": 1,
+        "retrieved_count": 5,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "rag_with_llm",
+        "grounding_type": "rag_direct",
+        "policy_action": "answer_with_sources",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 5,
+          "score": 0.8097,
+          "snippet": "Docker 镜像和容器有什么区别？Image 是模板，Container 是运行后的实例。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_0cee83b0.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 6,
+          "score": 0.8097,
+          "snippet": "Docker 镜像和容器有什么区别？Image 是模板，Container 是运行后的实例。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 6,
+          "score": 0.8097,
+          "snippet": "Docker 镜像和容器有什么区别？Image 是模板，Container 是运行后的实例。"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    },
+    {
+      "index": 5,
+      "kind": "上下文继承",
+      "question": "那 Dockerfile 又是什么？",
+      "status_code": 200,
+      "answer": "Dockerfile 是用于构建 Docker 镜像的“说明书”或“配置文件”。它通过一系列指令和配置，将应用程序（如你的 RAG 项目）的依赖项、运行环境以及启动命令等内容固化下来，从而生成一个可移植的镜像。",
+      "used_llm": true,
+      "sources": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 6,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 六、Docker 基础概念与命令 · 正文",
+          "source_snippet": "Dockerfile 是什么？Dockerfile 是构建镜像的说明书。"
+        },
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 3,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 六、Docker 基础概念与命令 · 正文",
+          "source_snippet": "Image 是 Docker 镜像，是应用运行环境模板。Container 是容器，是镜像运行后的实例。Dockerfile 是构建镜像的说明书，可以把 RAG 项目的依赖和启动命令固化成镜像。"
+        },
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 4,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 六、Docker 基础概念与命令 · 正文",
+          "source_snippet": "Dockerfile 跟 RAG 项目的关系是：把 RAG 项目的依赖、启动命令和运行环境固化成 Docker 镜像，方便部署。"
+        }
+      ],
+      "trace": {
+        "route": "rag",
+        "rewritten_query": "Dockerfile 是什么？",
+        "is_followup": true,
+        "inherited_document": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+        "used_sources": 3,
+        "retrieved_count": 3,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "rag_with_llm",
+        "grounding_type": "rag_direct",
+        "policy_action": "answer_with_sources",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 6,
+          "score": 0.7456,
+          "snippet": "Dockerfile 是什么？Dockerfile 是构建镜像的说明书。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_0cee83b0.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 7,
+          "score": 0.7456,
+          "snippet": "Dockerfile 是什么？Dockerfile 是构建镜像的说明书。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "六、Docker 基础概念与命令",
+          "chunk_index": 7,
+          "score": 0.7456,
+          "snippet": "Dockerfile 是什么？Dockerfile 是构建镜像的说明书。"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    },
+    {
+      "index": 6,
+      "kind": "列表完整性",
+      "question": "网络管理五大功能是什么？",
+      "status_code": 200,
+      "answer": "网络管理的五大功能分别是：\n\n1.  故障管理：就像网络的“医生”，负责发现网络中出现的问题，快速找到问题出在哪里，将故障隔离起来，并最终将网络修复正常。\n\n2.  配置管理：相当于网络的“档案员”，负责管理所有网络设备（比如路由器、交换机）的设置参数、软件版本，并记录下每一次配置的变更历史。\n\n3.  性能管理：扮演着网络的“仪表盘”角色，持续监控网络的健康状况，关注诸如带宽利用率、数据传输延迟、数据丢失率、吞吐量以及设备CPU和内存使用率等关键指标。\n\n4.  安全管理：是网络的“保安”，主要职责是控制谁能访问什么资源，及时发现潜在的安全威胁（如黑客攻击），从而保护整个网络和其中的信息资源。\n\n5.  计费管理：类似“记账员”，主要任务是统计网络资源（如流量、存储）的使用情况，这些数据可以用于向用户收费，或者进行内部的成本分析。",
+      "used_llm": true,
+      "sources": [
+        {
+          "document_name": "学习助手_RAG综合测试资料.txt",
+          "section_title": "十一、网络管理五大功能",
+          "chunk_index": 73,
+          "location": "学习助手_RAG综合测试资料.txt · 十一、网络管理五大功能 · 列表",
+          "source_snippet": "1. 故障管理：\n发现、定位、隔离和修复网络故障。\n2. 配置管理：\n管理设备配置、参数、版本和变更记录。\n3. 性能管理：\n监控网络带宽、延迟、丢包率、吞吐量、CPU、内存等指标。\n4. 安全管理：\n控制访问权限，发现安全威胁，保护网络资源。\n5. 计费管理：\n统计资源使用情况，为计费或成本分析提供依据。"
+        }
+      ],
+      "trace": {
+        "route": "rag",
+        "rewritten_query": null,
+        "is_followup": false,
+        "inherited_document": null,
+        "used_sources": 1,
+        "retrieved_count": 5,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "rag_with_llm",
+        "grounding_type": "rag_direct",
+        "policy_action": "answer_with_sources",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "学习助手_RAG综合测试资料.txt",
+          "section_title": "十一、网络管理五大功能",
+          "chunk_index": 73,
+          "score": 0.8664,
+          "snippet": "1. 故障管理：\n发现、定位、隔离和修复网络故障。\n2. 配置管理：\n管理设备配置、参数、版本和变更记录。\n3. 性能管理：\n监控网络带宽、延迟、丢包率、吞吐量、CPU、内存等指标。\n4. 安全管理：\n控制访问权限，发现安全威胁，保护网络资源。\n5. 计费管理：\n统计资源使用情况，为计费或成本分析提供依据。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_0cee83b0.txt",
+          "section_title": "十一、网络管理五大功能",
+          "chunk_index": 8,
+          "score": 0.8191,
+          "snippet": "网络管理五大功能分别是：故障管理、配置管理、性能管理、安全管理、计费管理。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "十一、网络管理五大功能",
+          "chunk_index": 8,
+          "score": 0.8191,
+          "snippet": "网络管理五大功能分别是：故障管理、配置管理、性能管理、安全管理、计费管理。"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    },
+    {
+      "index": 7,
+      "kind": "排错问题",
+      "question": "OpenStack 创建云主机失败可能有哪些原因？",
+      "status_code": 200,
+      "answer": "OpenStack创建云主机失败可能由多种常见问题引起，主要包括服务异常、连接故障、认证错误、配置问题、资源不足以及参数不匹配等情况。这些因素在实际操作中会阻碍云主机的正常部署，需要管理员通过日志和监控工具逐一排查。\n\n具体来说，nova-compute服务异常会导致计算节点无法处理创建请求；RabbitMQ或数据库连接失败会影响服务间的消息传递和数据存储，使得整体流程中断；Keystone认证失败意味着用户凭证或权限设置有问题，系统无法验证身份；Neutron网络配置错误则可能造成网络设置混乱，使云主机无法正确接入网络；当计算资源（如CPU、内存）不足时，系统会因找不到合适宿主机而报出“No valid host”错误；此外，镜像或规格配置不匹配（例如请求的镜像不存在或规格参数不兼容）也会直接导致创建失败。在日常运维中，检查这些组件的健康状态、分析日志文件，并确保配置一致性，是快速恢复服务的关键。",
+      "used_llm": true,
+      "sources": [
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "十三、OpenStack 排错",
+          "chunk_index": 12,
+          "location": "qa_llm_rag_eval_b8d6d1c5.txt · 十三、OpenStack 排错 · 正文",
+          "source_snippet": "OpenStack 创建云主机失败可能原因包括 nova-compute 服务异常、RabbitMQ 或数据库连接失败、Keystone 认证失败、Neutron 网络配置错误、资源不足导致 No valid host、镜像或规格配置不匹配。"
+        }
+      ],
+      "trace": {
+        "route": "rag",
+        "rewritten_query": null,
+        "is_followup": false,
+        "inherited_document": null,
+        "used_sources": 1,
+        "retrieved_count": 3,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "rag_with_llm",
+        "grounding_type": "rag_direct",
+        "policy_action": "answer_with_sources",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "十三、OpenStack 排错",
+          "chunk_index": 11,
+          "score": 0.7854,
+          "snippet": "OpenStack 创建云主机失败可能原因包括 nova-compute 服务异常、RabbitMQ 或数据库连接失败、Keystone 认证失败、Neutron 网络配置错误、资源不足导致 No valid host、镜像或规格配置不匹配。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_0cee83b0.txt",
+          "section_title": "十三、OpenStack 排错",
+          "chunk_index": 12,
+          "score": 0.7854,
+          "snippet": "OpenStack 创建云主机失败可能原因包括 nova-compute 服务异常、RabbitMQ 或数据库连接失败、Keystone 认证失败、Neutron 网络配置错误、资源不足导致 No valid host、镜像或规格配置不匹配。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "十三、OpenStack 排错",
+          "chunk_index": 12,
+          "score": 0.7854,
+          "snippet": "OpenStack 创建云主机失败可能原因包括 nova-compute 服务异常、RabbitMQ 或数据库连接失败、Keystone 认证失败、Neutron 网络配置错误、资源不足导致 No valid host、镜像或规格配置不匹配。"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    },
+    {
+      "index": 8,
+      "kind": "资料边界",
+      "question": "Python 装饰器是什么？",
+      "status_code": 200,
+      "answer": "Python 装饰器\n\n装饰器（Decorator）是 Python 中一种在不修改原函数代码的前提下，为函数添加额外功能的语法特性。\n\n本质\n\n装饰器本质上是一个接受函数作为参数，并返回新函数的高阶函数。\n\n基本语法\n\n```python\n@decorator\ndef my_func():\npass\n```\n\n这等价于：\n\n```python\ndef my_func():\npass\nmy_func = decorator(my_func)\n```\n\n简单示例\n\n```python\ndef log(func):\ndef wrapper(*args, **kwargs):\nprint(f\"调用了函数: {func.name}\")\nresult = func(*args, **kwargs)  # 执行原函数\nprint(\"函数执行完毕\")\nreturn result\nreturn wrapper\n\n@log\ndef add(a, b):\nreturn a + b\n\nadd(1, 2)\n输出:\n调用了函数: add\n函数执行完毕\n```\n\n核心要点\n\n| 要点 | 说明 |\n|------|------|\n| 本质 | 高阶函数（函数的函数） |\n| 作用 | 在不修改原代码的情况下扩展功能 |\n| 常用场景 | 日志记录、权限校验、性能测试、缓存等 |\n| *args, kwargs** | 保证装饰器可以适配任意参数的函数 |\n\n带参数的装饰器\n\n```python\ndef repeat(n):\ndef decorator(func):\ndef wrapper(*args, **kwargs):\nfor _ in range(n):\nfunc(*args, **kwargs)\nreturn wrapper\nreturn decorator\n\n@repeat(3)\ndef say_hello():\nprint(\"Hello!\")\n\nsay_hello()\n输出 3 次 \"Hello!\"\n```\n\n简单理解：装饰器就像一个\"包装纸\"，把原来的函数包起来，在调用前后各加一些逻辑，但函数本身的代码不用动。\n\n（本回答未基于知识库引用。）",
+      "used_llm": true,
+      "sources": [],
+      "trace": {
+        "route": "general_chat",
+        "rewritten_query": null,
+        "is_followup": false,
+        "inherited_document": null,
+        "used_sources": 0,
+        "retrieved_count": 0,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "general_chat_with_llm",
+        "grounding_type": "unsupported",
+        "policy_action": "answer_general",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "学习助手_RAG综合测试资料.txt",
+          "section_title": "一、资料说明",
+          "chunk_index": 8,
+          "score": 0.3602,
+          "snippet": "注意：本资料不包含服装搭配、颜色选择、Agent 顶级标准、Python 装饰器、医学建议、法律建议等内容。"
+        },
+        {
+          "document_name": "linux_git_docker_learning_material.docx",
+          "section_title": "5. Python 虚拟环境与依赖管理",
+          "chunk_index": 67,
+          "score": 0.2525,
+          "snippet": "README.md｜项目说明｜写清启动步骤"
+        },
+        {
+          "document_name": "linux_git_docker_learning_material.docx",
+          "section_title": "5. Python 虚拟环境与依赖管理",
+          "chunk_index": 65,
+          "score": 0.2497,
+          "snippet": "requirements.txt｜记录 pip 依赖｜更新依赖后及时 pip freeze"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    },
+    {
+      "index": 9,
+      "kind": "引用对应",
+      "question": "SNMP 是不是路由协议？",
+      "status_code": 200,
+      "answer": "不，SNMP 不是路由协议。它是一种网络管理协议，主要用于监控和管理网络设备，比如检查设备状态或收集信息，而不是用于决定数据包如何在网络中传输（路由）。SNMP 的工作依赖于管理站、代理程序和 MIB（管理信息库）这些组件。",
+      "used_llm": true,
+      "sources": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "十二、SNMP 简介",
+          "chunk_index": 9,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 十二、SNMP 简介 · 正文",
+          "source_snippet": "SNMP 是网络管理协议，不是路由协议。SNMP 由管理站、代理程序和 MIB 组成。"
+        }
+      ],
+      "trace": {
+        "route": "rag",
+        "rewritten_query": null,
+        "is_followup": false,
+        "inherited_document": null,
+        "used_sources": 1,
+        "retrieved_count": 5,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "rag_with_llm",
+        "grounding_type": "rag_direct",
+        "policy_action": "answer_with_sources",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "十二、SNMP 简介",
+          "chunk_index": 9,
+          "score": 0.8101,
+          "snippet": "SNMP 是网络管理协议，不是路由协议。SNMP 由管理站、代理程序和 MIB 组成。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_0cee83b0.txt",
+          "section_title": "十二、SNMP 简介",
+          "chunk_index": 10,
+          "score": 0.81,
+          "snippet": "SNMP 是网络管理协议，不是路由协议。SNMP 由管理站、代理程序和 MIB 组成。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "十二、SNMP 简介",
+          "chunk_index": 10,
+          "score": 0.81,
+          "snippet": "SNMP 是网络管理协议，不是路由协议。SNMP 由管理站、代理程序和 MIB 组成。"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    },
+    {
+      "index": 10,
+      "kind": "trace 可解释性",
+      "question": "RAG 是怎么回答资料问题的？",
+      "status_code": 200,
+      "answer": "RAG 回答资料问题的方式是分两步进行的：先从知识库里找出相关的资料片段，再把这些片段作为背景信息生成回答。\n\n具体来说，它的过程就像这样：\n\n1.  检索相关内容：当你提出一个问题时，RAG 会先到你提供的知识库里（比如一堆文档、资料）进行搜索，找出所有与你的问题最相关、最匹配的片段或段落。\n\n2.  基于片段生成回答：然后，它会把找到的这些相关片段，连同你的问题一起，交给负责生成答案的模块。这个模块会基于这些“参考资料”来组织语言，形成一个最终的答案。\n\n它的两个关键特点是：\n适合回答资料内的问题：因为它的工作就是基于给定的资料找答案，所以如果答案存在于你提供的知识库里，它通常能答得不错。\n会引用来源：为了让答案可信，它在回答时通常会说明答案是基于哪份资料得来的，让你知道依据是什么。如果资料里确实找不到依据，它也会诚实告诉你“知识库里没有足够信息来回答这个问题”，而不是胡编乱造。\n\n简单来说，你可以把RAG理解成一个 “先查资料，再写答案”的学习助手。它不是凭空创造知识，而是严格地在你提供的资料范围内寻找和整合答案。",
+      "used_llm": true,
+      "sources": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "十四、RAG 学习助手",
+          "chunk_index": 13,
+          "location": "qa_rag_capability_eval_utf8_a444c4a9.txt · 十四、RAG 学习助手 · 正文",
+          "source_snippet": "RAG 会先检索知识库中与问题相关的资料片段，再把片段作为上下文交给回答生成模块。它适合回答资料内问题，并通过引用来源让用户知道答案依据。资料不支持的问题应该说明知识库没有足够依据。"
+        }
+      ],
+      "trace": {
+        "route": "rag",
+        "rewritten_query": null,
+        "is_followup": false,
+        "inherited_document": null,
+        "used_sources": 1,
+        "retrieved_count": 5,
+        "fallback": false,
+        "fallback_reason": null,
+        "answer_generation": "rag_with_llm",
+        "grounding_type": "rag_direct",
+        "policy_action": "answer_with_sources",
+        "llm_used": true
+      },
+      "search_status_code": 200,
+      "search_top": [
+        {
+          "document_name": "qa_rag_capability_eval_utf8_a444c4a9.txt",
+          "section_title": "十四、RAG 学习助手",
+          "chunk_index": 13,
+          "score": 0.5654,
+          "snippet": "RAG 会先检索知识库中与问题相关的资料片段，再把片段作为上下文交给回答生成模块。它适合回答资料内问题，并通过引用来源让用户知道答案依据。资料不支持的问题应该说明知识库没有足够依据。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_0cee83b0.txt",
+          "section_title": "十四、RAG 学习助手",
+          "chunk_index": 14,
+          "score": 0.5654,
+          "snippet": "RAG 会先检索知识库中与问题相关的资料片段，再把片段作为上下文交给回答生成模块。它适合回答资料内问题，并通过引用来源让用户知道答案依据。资料不支持的问题应该说明知识库没有足够依据。"
+        },
+        {
+          "document_name": "qa_llm_rag_eval_b8d6d1c5.txt",
+          "section_title": "十四、RAG 学习助手",
+          "chunk_index": 14,
+          "score": 0.5654,
+          "snippet": "RAG 会先检索知识库中与问题相关的资料片段，再把片段作为上下文交给回答生成模块。它适合回答资料内问题，并通过引用来源让用户知道答案依据。资料不支持的问题应该说明知识库没有足够依据。"
+        }
+      ],
+      "result": "pass",
+      "failure_reason": "无",
+      "next_step": "无"
+    }
+  ]
+}

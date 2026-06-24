@@ -76,7 +76,7 @@ class LlmConfig(BaseModel):
 
 
 class LocalIngestRequest(BaseModel):
-    filename: str = Field(default="瀛︿範鐨勭煡璇?txt", min_length=1)
+    filename: str = Field(default="学习的知识.txt", min_length=1)
     llm_config: "LlmConfig | None" = None
 
 
@@ -135,7 +135,7 @@ async def ingest_document(
     model: str | None = Form(default=None),
 ) -> dict:
     try:
-        content = await file.read()
+        content = await _read_upload_with_limit(file)
         return await ingest_bytes(
             file.filename or "upload.txt",
             content,
@@ -144,9 +144,25 @@ async def ingest_document(
             model=model,
         )
     except UnicodeDecodeError as exc:
-        raise HTTPException(status_code=400, detail="鏂囦欢蹇呴』鏄?UTF-8 缂栫爜鏂囨湰") from exc
+        raise HTTPException(status_code=400, detail="文件必须是 UTF-8 编码文本") from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+async def _read_upload_with_limit(file: UploadFile) -> bytes:
+    limit = int(settings.max_document_bytes)
+    total = 0
+    chunks: list[bytes] = []
+    while True:
+        chunk = await file.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if limit > 0 and total > limit:
+            max_mb = limit / (1024 * 1024)
+            raise ValueError(f"文件大小超过限制：最大允许 {max_mb:.0f} MB")
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 @app.post("/api/documents/ingest-local")
@@ -178,7 +194,7 @@ async def ingest_folder_documents(request: FolderIngestRequest) -> dict:
             model=llm_config.model,
         )
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail="鏂囦欢澶逛笉瀛樺湪") from exc
+        raise HTTPException(status_code=404, detail="文件夹不存在") from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -188,7 +204,7 @@ def scan_folder_documents(request: FolderScanRequest) -> dict:
     try:
         return scan_folder(request.folder_path)
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail="鏂囦欢澶逛笉瀛樺湪") from exc
+        raise HTTPException(status_code=404, detail="文件夹不存在") from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -213,7 +229,7 @@ async def import_batch_documents(request: BatchImportRequest, background_tasks: 
         )
         return job
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail="鏂囦欢涓嶅瓨鍦ㄦ垨鏂囦欢澶逛笉瀛樺湪") from exc
+        raise HTTPException(status_code=404, detail="文件不存在或文件夹不存在") from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -1694,6 +1710,6 @@ if frontend_dir.exists():
 def index() -> FileResponse:
     index_path = Path(settings.workspace_root / "frontend" / "index.html")
     if not index_path.exists():
-        raise HTTPException(status_code=404, detail="鍓嶇椤甸潰杩樻湭鍒涘缓")
+        raise HTTPException(status_code=404, detail="前端页面还未创建")
     return FileResponse(index_path)
 

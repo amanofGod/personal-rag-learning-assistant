@@ -36,6 +36,7 @@ class Settings(BaseModel):
     database_path: Path = WORKSPACE_ROOT / "data" / "app.db"
     chunk_size: int = 700
     chunk_overlap: int = 120
+    max_document_bytes: int = int(os.getenv("MAX_DOCUMENT_BYTES", str(20 * 1024 * 1024)))
     embedding_provider: str = os.getenv("EMBEDDING_PROVIDER", "dashscope")
     embedding_base_url: str = os.getenv("EMBEDDING_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "text-embedding-v4")

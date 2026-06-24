@@ -127,6 +127,7 @@ DASHSCOPE_API_KEY=your-dashscope-api-key-here
 
 > [!IMPORTANT]
 > 不要提交 `.env`、API key、数据库、上传资料或索引文件。项目默认已通过 `.gitignore` 排除这些内容。
+> 浏览器持久保存 API Key 只适合本地个人电脑使用，不建议把这种模式部署到公网。若要公网部署，应关闭或改造前端 `localStorage` 持久保存 API Key 的能力，改用服务端安全配置和访问控制。
 
 ## 使用流程
 

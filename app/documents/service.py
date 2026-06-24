@@ -179,15 +179,17 @@ async def ingest_bytes(
     api_key: str | None = None,
     model: str | None = None,
 ) -> dict:
-    suffix = Path(filename).suffix.lower()
+    safe_filename = _safe_upload_filename(filename)
+    _ensure_file_size_allowed(len(content), safe_filename)
+    suffix = Path(safe_filename).suffix.lower()
     if suffix not in SUPPORTED_SUFFIXES:
         raise ValueError("只支持 .txt 和 .docx 文件")
-    elements = extract_document_elements(filename, content)
+    elements = extract_document_elements(safe_filename, content)
     digest = file_md5(content)
-    upload_path = settings.upload_dir / filename
+    upload_path = _safe_upload_path(safe_filename)
     upload_path.parent.mkdir(parents=True, exist_ok=True)
     upload_path.write_bytes(content)
-    document_id, created = upsert_document(filename, upload_path, digest, file_size=len(content))
+    document_id, created = upsert_document(safe_filename, upload_path, digest, file_size=len(content))
 
     try:
         embedder = create_embedding_model()
@@ -196,7 +198,7 @@ async def ingest_bytes(
         replace_chunks(document_id, chunk_rows)
         profile = await generate_document_profile(
             document_id=document_id,
-            filename=filename,
+            filename=safe_filename,
             elements=elements,
             base_url=base_url or settings.llm_base_url,
             api_key=api_key or settings.llm_api_key,
@@ -227,6 +229,7 @@ async def ingest_path_for_batch(
     if path.suffix.lower() not in SUPPORTED_SUFFIXES:
         return {"status": "skipped", "stage": "跳过", "error": "unsupported_file_type"}
     stat = path.stat()
+    _ensure_file_size_allowed(stat.st_size, path.name)
     existing = get_document_by_source_path(path)
     if existing and existing.file_size == stat.st_size and existing.modified_time == stat.st_mtime:
         if not document_has_stale_index(existing.id):
@@ -308,6 +311,7 @@ async def ingest_workspace_file(
         raise ValueError("只能导入 D 盘范围内的文件")
     if not path.exists() or not path.is_file():
         raise FileNotFoundError(filename)
+    _ensure_file_size_allowed(path.stat().st_size, path.name)
     return await ingest_bytes(path.name, path.read_bytes(), base_url=base_url, api_key=api_key, model=model)
 
 
@@ -338,6 +342,7 @@ async def ingest_folder(
             skipped.append(str(path))
             continue
         try:
+            _ensure_file_size_allowed(path.stat().st_size, path.name)
             result = await ingest_bytes(path.name, path.read_bytes(), base_url=base_url, api_key=api_key, model=model)
             imported.append({"path": str(path), **_summarize_ingest_result(result)})
         except Exception as exc:
@@ -376,6 +381,26 @@ def _resolve_selected_file(folder: Path, file_path: str) -> Path:
     if _should_skip_path(path):
         raise ValueError(f"文件被过滤规则跳过: {path}")
     return path
+
+
+def _safe_upload_filename(filename: str) -> str:
+    safe_name = Path(filename or "upload.txt").name.strip()
+    return safe_name or "upload.txt"
+
+
+def _safe_upload_path(filename: str) -> Path:
+    upload_root = settings.upload_dir.resolve()
+    upload_path = (upload_root / _safe_upload_filename(filename)).resolve()
+    if upload_path == upload_root or upload_root not in upload_path.parents:
+        raise ValueError("上传文件名不安全")
+    return upload_path
+
+
+def _ensure_file_size_allowed(size: int, filename: str) -> None:
+    max_bytes = int(settings.max_document_bytes)
+    if max_bytes > 0 and size > max_bytes:
+        max_mb = max_bytes / (1024 * 1024)
+        raise ValueError(f"文件大小超过限制：{filename} 超过 {max_mb:.0f} MB")
 
 
 def _scan_skip(path: Path, reason: str) -> dict:
@@ -429,6 +454,7 @@ def regenerate_document_profile(
     source_path = Path(document.source_path)
     if not source_path.exists() or not source_path.is_file():
         raise FileNotFoundError(document.source_path)
+    _ensure_file_size_allowed(source_path.stat().st_size, document.name)
     elements = extract_document_elements(document.name, source_path.read_bytes())
     _start_profile_generation(
         document_id=document_id,
@@ -454,6 +480,7 @@ def reindex_document(
     source_path = Path(document.source_path)
     if not source_path.exists() or not source_path.is_file():
         raise FileNotFoundError(document.source_path)
+    _ensure_file_size_allowed(source_path.stat().st_size, document.name)
     content = source_path.read_bytes()
     elements = extract_document_elements(document.name, content)
     chunks = split_elements(elements, settings.chunk_size, settings.chunk_overlap)

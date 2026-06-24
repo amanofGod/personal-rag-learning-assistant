@@ -111,6 +111,18 @@ def test_tests_use_isolated_project_local_database():
     assert database_path.name == "app.db"
 
 
+def test_tests_disable_server_llm_config_from_real_env():
+    has_llm_base_url = bool(settings.llm_base_url)
+    has_llm_api_key = bool(settings.llm_api_key)
+    has_llm_model = bool(settings.llm_model)
+
+    assert settings.embedding_provider == "hash"
+    assert settings.embedding_api_key is None
+    assert has_llm_base_url is False
+    assert has_llm_api_key is False
+    assert has_llm_model is False
+
+
 def test_index_uses_cache_busted_app_script_and_legacy_mode_fallback():
     client = TestClient(app)
 
@@ -1295,6 +1307,55 @@ def test_ingest_document_succeeds_when_profile_is_pending_without_llm():
     assert payload["status"] == "ready"
     assert payload["profile"]["status"] == "pending"
     assert "需要配置大模型" in payload["profile"]["message"]
+
+
+def test_upload_filename_is_sanitized_inside_upload_dir():
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/documents/ingest",
+        files={"file": ("../evil.txt", b"path traversal content", "text/plain")},
+    )
+
+    assert response.status_code == 200
+    document = client.get("/api/documents").json()["documents"][0]
+    source_path = Path(document["source_path"]).resolve()
+    upload_dir = settings.upload_dir.resolve()
+    assert upload_dir in source_path.parents
+    assert source_path.name == "evil.txt"
+
+
+def test_upload_rejects_files_over_configured_size(monkeypatch):
+    monkeypatch.setattr(settings, "max_document_bytes", 4)
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/documents/ingest",
+        files={"file": ("large.txt", b"12345", "text/plain")},
+    )
+
+    assert response.status_code == 400
+    assert "文件大小超过限制" in response.json()["detail"]
+
+
+def test_batch_import_rejects_files_over_configured_size(monkeypatch):
+    monkeypatch.setattr(settings, "max_document_bytes", 4)
+    folder = settings.data_dir / "oversize-import" / uuid4().hex
+    folder.mkdir(parents=True, exist_ok=True)
+    source = folder / "large.txt"
+    source.write_text("12345", encoding="utf-8")
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/documents/import-batch",
+        json={"folder_path": str(folder), "files": [str(source)]},
+    )
+
+    assert response.status_code == 200
+    job = _poll_import_job(client, response.json()["job_id"])
+    assert job["status"] == "failed"
+    assert job["summary"]["failed"] == 1
+    assert "文件大小超过限制" in job["items"][0]["error"]
 
 
 def test_ingest_document_generates_profile_when_llm_config_is_available(monkeypatch):

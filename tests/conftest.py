@@ -26,6 +26,9 @@ def isolated_project_data(monkeypatch):
     monkeypatch.setattr(settings, "embedding_model", "hash")
     monkeypatch.setattr(settings, "embedding_dimensions", 384)
     monkeypatch.setattr(settings, "embedding_api_key", None)
+    monkeypatch.setattr(settings, "llm_base_url", None)
+    monkeypatch.setattr(settings, "llm_api_key", None)
+    monkeypatch.setattr(settings, "llm_model", None)
 
     initialize_database()
     try:
