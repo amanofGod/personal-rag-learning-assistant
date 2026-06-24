@@ -1,0 +1,122 @@
+[
+  {
+    "question": "NAT 有什么作用？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "九、NAT 技术",
+    "expected_keywords": ["地址转换", "公网", "节省公网 IP"],
+    "should_have_sources": true,
+    "should_be_followup": false,
+    "expected_rewritten_query": null
+  },
+  {
+    "question": "那它有哪些类型？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "九、NAT 技术",
+    "expected_keywords": ["静态 NAT", "动态 NAT", "PAT"],
+    "should_have_sources": true,
+    "should_be_followup": true,
+    "expected_rewritten_query": "NAT 有哪些常见类型？"
+  },
+  {
+    "question": "RIP 和 OSPF 有什么区别？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "四、RIP 和 OSPF 的区别",
+    "expected_keywords": ["距离矢量", "链路状态", "跳数", "Cost"],
+    "should_have_sources": true,
+    "should_be_followup": false,
+    "expected_rewritten_query": null
+  },
+  {
+    "question": "那它们为什么需要路由引入？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "五、RIP 和 OSPF 路由引入",
+    "expected_keywords": ["不同路由协议", "互通", "重分发"],
+    "should_have_sources": true,
+    "should_be_followup": true,
+    "expected_rewritten_query": "RIP 和 OSPF 为什么需要路由引入？"
+  },
+  {
+    "question": "Docker 镜像和容器有什么区别？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "六、Docker 基础概念与命令",
+    "expected_keywords": ["Image", "Container", "模板", "实例"],
+    "should_have_sources": true,
+    "should_be_followup": false,
+    "expected_rewritten_query": null
+  },
+  {
+    "question": "那 Dockerfile 又是什么？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "六、Docker 基础概念与命令",
+    "expected_keywords": ["Dockerfile", "构建镜像", "说明书"],
+    "should_have_sources": true,
+    "should_be_followup": true,
+    "expected_rewritten_query": "Dockerfile 是什么？"
+  },
+  {
+    "question": "那这个跟 RAG 是什么关系呢",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "六、Docker 基础概念与命令",
+    "expected_keywords": ["Dockerfile", "RAG", "依赖", "镜像"],
+    "should_have_sources": true,
+    "should_be_followup": true,
+    "expected_rewritten_query": "Dockerfile 跟 RAG 项目有什么关系？"
+  },
+  {
+    "question": "SNMP 是什么？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "十二、SNMP 简介",
+    "expected_keywords": ["网络管理协议", "管理站", "代理程序", "MIB"],
+    "should_have_sources": true,
+    "should_be_followup": false,
+    "expected_rewritten_query": null
+  },
+  {
+    "question": "它是不是路由协议？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "十二、SNMP 简介",
+    "expected_keywords": ["不是路由协议", "网络管理协议"],
+    "should_have_sources": true,
+    "should_be_followup": true,
+    "expected_rewritten_query": "SNMP 是不是路由协议？"
+  },
+  {
+    "question": "网络管理五大功能分别是什么？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "十一、网络管理五大功能",
+    "expected_keywords": ["故障管理", "配置管理", "性能管理", "安全管理", "计费管理"],
+    "should_have_sources": true,
+    "should_be_followup": false,
+    "expected_rewritten_query": null
+  },
+  {
+    "question": "OpenStack 常见错误有哪些？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "十三、OpenStack 排错",
+    "expected_keywords": ["Connection refused", "Timeout", "Unauthorized", "No valid host"],
+    "should_have_sources": true,
+    "should_be_followup": false,
+    "expected_rewritten_query": null
+  },
+  {
+    "question": "OpenStack 排错为什么要先看服务状态、端口监听、日志？",
+    "expected_route": "rag",
+    "expected_document": "rag_stability_eval_material.txt",
+    "expected_section": "十三、OpenStack 排错",
+    "expected_keywords": ["服务状态", "端口监听", "日志"],
+    "should_have_sources": true,
+    "should_be_followup": false,
+    "expected_rewritten_query": null
+  }
+]
