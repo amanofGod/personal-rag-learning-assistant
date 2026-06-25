@@ -30,6 +30,7 @@ Personal Learning RAG Assistant 是一个面向个人学习场景的轻量 RAG �
 - **可追溯引用**：回答返回文件名、章节、片段编号、来源位置和原文片段。
 - **检索调试面板**：展示 route、rewritten query、匹配分数、命中词和 used sources。
 - **文档管理**：支持批量导入、MD5 去重、重复文档检查、重新构建索引和资料概览生成。
+- **资料概览 fallback**：`document_profile` 未就绪时，改用检索片段 + LLM 或本地模板生成临时概览。
 - **无 API 降级运行**：未配置外部模型时仍可完成导入、检索和本地回答。
 
 ## 为什么不只是一个聊天壳
@@ -83,6 +84,12 @@ cd personal-rag-learning-assistant
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+```
+
+如果要运行测试和开发检查：
+
+```powershell
+python -m pip install -r requirements-dev.txt
 ```
 
 ### 3. 启动服务
@@ -182,10 +189,49 @@ Grounding 类型：
 
 完整请求模型和返回字段请查看 FastAPI 自动文档：<http://127.0.0.1:8000/docs>。
 
+## 开发脚本
+
+```powershell
+.\scripts\run_dev.ps1
+.\scripts\run_tests.ps1
+.\scripts\check_project.ps1
+```
+
+脚本作用：
+
+| 脚本 | 说明 |
+|---|---|
+| `scripts/run_dev.ps1` | 启动 FastAPI 开发服务 |
+| `scripts/run_tests.ps1` | 运行后端测试 |
+| `scripts/check_project.ps1` | 执行乱码扫描、后端测试、前端 JS 语法检查和 Git 状态检查 |
+
+## 验证情况
+
+最近一次完整验证：
+
+```text
+pytest: 120 passed
+frontend syntax check: passed
+```
+
+覆盖能力包括：
+
+- 文档上传、解析、切片、索引和批量导入
+- RAG 问答、来源引用、检索 trace
+- 上下文追问改写和文档范围继承
+- 资料边界判断与普通聊天降级
+- `document_profile` 概览和 profile 未就绪 fallback
+- 上传路径安全、文件大小限制和测试隔离
+
 ## 项目结构
 
 ```text
 personal-rag-learning-assistant/
+├── README.md
+├── requirements.txt
+├── requirements-dev.txt
+├── .env.example
+├── .gitignore
 ├── app/
 │   ├── agent/          # 路由、改写、支撑判断与回答策略
 │   ├── chat/           # 模型调用、提示词与回答生成
@@ -199,9 +245,9 @@ personal-rag-learning-assistant/
 │   │   ├── app.js
 │   │   └── styles.css
 │   └── index.html
-├── .env.example
-├── requirements.txt
-└── README.md
+├── scripts/            # 本地开发和验证脚本
+├── tests/              # 自动化回归测试
+└── docs/               # 评测报告、版本任务单和协作记录
 ```
 
 ## 数据与隐私
@@ -223,8 +269,11 @@ personal-rag-learning-assistant/
 - [ ] 支持 PDF、Markdown 和 PPTX
 - [ ] 持久化问答历史与会话状态
 - [ ] 引入可选 reranker
+- [ ] 领域关键词和路由规则配置化
 - [ ] 增加 API 鉴权与多用户隔离
 - [ ] 增加 Docker Compose 部署方案
+- [ ] 增加 CI/CD 自动测试
+- [ ] 拆分前后端模块边界
 - [ ] 扩展自动化 RAG 评测集
 
 ## 适合谁

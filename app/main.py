@@ -40,7 +40,7 @@ from app.documents.service import (
     start_import_job,
 )
 from app.retrieval.embeddings import create_embedding_model
-from app.retrieval.search import search_chunks
+from app.retrieval.search import SearchResult, search_chunks
 from app.storage.database import delete_document, get_document, initialize_database, list_chunks, list_documents
 
 
@@ -882,35 +882,124 @@ async def chat(request: ChatRequest) -> dict:
                 "trace": trace,
             }
         selected_profile = profile_selection.profile if profile_selection.status == "selected" else None
-        answer, profile_used = _build_profile_answer(normalized_question, selected_profile)
+        if selected_profile and selected_profile.get("status") == "ready":
+            answer, profile_used = _build_profile_answer(normalized_question, selected_profile)
+            trace = build_trace(
+                top_k=request.top_k,
+                started_at=started_at,
+                used_llm=False,
+                fallback=False,
+                fallback_reason=None,
+                serialized_sources=[],
+                route="profile_overview",
+                mode=request.answer_mode,
+                route_reason=f"{route_reason}; {profile_selection.reason}",
+                grounding_type="profile",
+                evidence_quality="document_overview",
+                grounding_reason="使用导入时生成的 document_profile 回答资料整体问题",
+                policy_action="answer_from_profile",
+                profile_used=profile_used,
+                profile_document_name=selected_profile.get("document_name"),
+                profile_source=selected_profile.get("document_name"),
+                selected_document=profile_selection.document_name,
+                selection_reason=profile_selection.reason,
+                selector_candidates=profile_selection.candidates,
+                answer_generation="profile_overview",
+                llm_used=False,
+            )
+            return {
+                "question": request.question,
+                "answer": answer,
+                "used_llm": False,
+                "sources": [],
+                "trace": trace,
+            }
+
+        embedder = create_embedding_model()
+        query_for_search = _expand_query_for_search(normalized_question)
+        chunks_for_search = _filter_chunks_by_selection(list_chunks(), profile_selection)
+        results = search_chunks(query_for_search, chunks_for_search, embedder, request.top_k)
+        if not results and chunks_for_search:
+            results = [
+                SearchResult(
+                    chunk=chunk,
+                    score=0.0,
+                    vector_score=0.0,
+                    keyword_score=0.0,
+                    structure_score=0.0,
+                    matched_terms=[],
+                )
+                for chunk in chunks_for_search[: request.top_k]
+            ]
+        retrieved_sources = [_serialize_result(result) for result in results]
+        used_results = _select_used_results(results, profile_selection, query=normalized_question)
+        if not used_results and results:
+            used_results = results[: min(len(results), 3)]
+        sources = [result.chunk for result in used_results]
+        serialized_sources = _assign_source_ids([_serialize_result(result) for result in used_results])
+        answer, used_llm, generation_fallback_reason = await generate_answer_with_openai_compatible_api(
+            normalized_question,
+            sources,
+            base_url=base_url,
+            api_key=api_key,
+            model=model,
+            prompt_style="direct",
+            notice="document_profile 未就绪，以下是基于检索片段生成的临时概览。",
+        )
+        fallback_reason = (
+            "profile_overview_fallback_no_sources"
+            if not used_results
+            else "profile_overview_fallback_no_ready_profile"
+        )
+        if used_llm:
+            trace_fallback_reason = None
+        elif generation_fallback_reason in {"llm_connection_failed", "no_sources"}:
+            trace_fallback_reason = f"{fallback_reason}:{generation_fallback_reason}"
+        else:
+            trace_fallback_reason = fallback_reason
         trace = build_trace(
             top_k=request.top_k,
             started_at=started_at,
-            used_llm=False,
-            fallback=not profile_used,
-            fallback_reason=None if profile_used else "profile_not_ready",
-            serialized_sources=[],
+            used_llm=used_llm,
+            fallback=True,
+            fallback_reason=trace_fallback_reason,
+            serialized_sources=serialized_sources,
+            retrieved_sources=retrieved_sources,
             route="profile_overview",
             mode=request.answer_mode,
             route_reason=f"{route_reason}; {profile_selection.reason}",
-            grounding_type="profile",
-            evidence_quality="document_overview" if profile_used else "none",
-            grounding_reason="使用导入时生成的 document_profile 回答资料整体问题" if profile_used else "目标文档还没有可用的 document_profile",
-            policy_action="answer_from_profile" if profile_used else "profile_not_ready",
-            profile_used=profile_used,
+            grounding_type="retrieval_profile_fallback",
+            evidence_quality="retrieved_chunks" if serialized_sources else "none",
+            grounding_reason=(
+                "document_profile 未就绪，改用检索片段生成临时资料概览"
+                if serialized_sources
+                else "document_profile 未就绪，且没有检索到可用片段"
+            ),
+            policy_action="answer_from_profile_fallback" if serialized_sources else "profile_fallback_no_sources",
+            profile_used=False,
             profile_document_name=selected_profile.get("document_name") if selected_profile else None,
             profile_source=selected_profile.get("document_name") if selected_profile else None,
-            selected_document=profile_selection.document_name,
-            selection_reason=profile_selection.reason,
+            selected_document=profile_selection.document_name or _top_source_document_name(serialized_sources),
+            selection_reason=(
+                profile_selection.reason
+                if profile_selection.document_name
+                else _top_source_selection_reason(serialized_sources, profile_selection.reason)
+            ),
             selector_candidates=profile_selection.candidates,
-            answer_generation="profile_overview",
-            llm_used=False,
+            strong_term_hits=_trace_strong_term_hits(query_for_search, serialized_sources),
+            answer_generation=(
+                "profile_overview_fallback_with_llm"
+                if used_llm
+                else "profile_overview_fallback_local"
+            ),
+            llm_used=used_llm,
         )
+        answer = strip_model_citations(answer)
         return {
             "question": request.question,
             "answer": answer,
-            "used_llm": False,
-            "sources": [],
+            "used_llm": used_llm,
+            "sources": serialized_sources,
             "trace": trace,
         }
 

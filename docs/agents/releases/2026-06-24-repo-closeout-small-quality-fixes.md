@@ -109,22 +109,67 @@ git show --name-only --format='' HEAD | Select-String -Pattern '^\.env$|^data/|^
 
 ## 当前状态
 
-developing
+done
 
 ## 消息记录
 
 | 类型 | message_id | 发送方 | 接收方 | 状态 |
 |---|---|---|---|---|
 | AGENT_MESSAGE | plan-20260624-closeout-001 | 产品规划 Agent | 开发执行 Agent | sent |
+| DEV_RESULT | dev-20260624-closeout-001 | 开发执行 Agent | 产品规划 Agent | done |
+| REVIEW_REQUEST | review-20260624-closeout-001 | 开发执行 Agent | 验收测试 Agent | sent |
+| GATE_CHECK | gate-20260625-closeout-001 | 产品规划 Agent | 产品规划 Agent | pass |
+| QA_RESULT | qa-20260625-closeout-001 | 验收测试 Agent | 产品规划 Agent / 开发执行 Agent | pass |
 
 ## Gate 检查结果
 
--
+```text
+[GATE_CHECK]
+message_id: gate-20260625-closeout-001
+parent_message_id: dev-20260624-closeout-001
+release_id: 2026-06-24-repo-closeout-small-quality-fixes
+from: 产品规划 Agent
+to: 产品规划 Agent / 开发执行 Agent
+status: pass
+
+检查项:
+| 检查项 | 结果 | 证据 | 失败处理 |
+|---|---|---|---|
+| 存在版本任务单 | pass | `docs/agents/releases/2026-06-24-repo-closeout-small-quality-fixes.md` | 无 |
+| 开发结果包含修改文件 | pass | DEV_RESULT 列出 README、app/core/config.py、app/documents/service.py、app/main.py、tests、docs/agents 等 | 无 |
+| 开发结果包含 commit hash | pass | `746991a302c4ba8016ffe03a29394249bcba6ace` | 无 |
+| 开发结果包含验证命令和结果 | pass | 乱码扫描无输出；pytest 118 passed；node --check 通过；禁入路径检查无输出 | 无 |
+| 已直接通知验收测试 Agent | pass | REVIEW_REQUEST message_id: `review-20260624-closeout-001` | 无 |
+| 验收测试 Agent thread_id 正确 | pass | DEV_RESULT: `019ef523-2b22-7080-b653-b97b2571ff41`；registry.md 登记值一致 | 无 |
+| 已写入 activity-log.md | pass | activity-log.md 有 `dev-20260624-closeout-001` 行 | 无 |
+
+下一步:
+- pass: 进入 waiting_qa
+[/GATE_CHECK]
+```
 
 ## 开发结果
 
--
+- `[DEV_RESULT] dev-20260624-closeout-001`
+- status: done
+- commit hash: `746991a302c4ba8016ffe03a29394249bcba6ace`
+- commit message: `Close out RAG reports and small quality fixes`
+- 完成内容：
+  - 修复中文乱码提示。
+  - 上传文件名安全化并校验保存路径。
+  - 增加 `settings.max_document_bytes`，默认 20MB。
+  - README 增加浏览器持久保存 API Key 的本地使用边界和公网风险说明。
+  - 收口已通过验收的报告、任务单和测试隔离修复。
+- 验证结果：
+  - 乱码扫描无输出。
+  - 后端测试 `118 passed in 7.43s`。
+  - `node --check frontend\src\app.js` 通过。
+  - 禁入路径检查无输出。
+- 验收通知：已发送给验收测试 Agent `019ef523-2b22-7080-b653-b97b2571ff41`，`REVIEW_REQUEST message_id: review-20260624-closeout-001`。
 
 ## 验收结果
 
--
+- `[QA_RESULT] qa-20260625-closeout-001`
+- status: pass
+- 结论：commit 范围、禁止路径、安全修复、README 风险说明、前端语法检查、三条新增安全回归测试、完整 pytest 均通过。
+- 非阻塞观察：首次复跑固定 `basetemp` 命令时，pytest 清理既有 `.tmp\qa-pytest-closeout` 目录曾触发一次 `PermissionError [WinError 5] 拒绝访问`；随后不改代码复跑同一固定命令通过，未作为阻塞项。

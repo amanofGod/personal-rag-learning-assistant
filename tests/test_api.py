@@ -1574,9 +1574,101 @@ def test_document_overview_question_does_not_use_other_profile_when_named_docume
     assert payload["trace"]["route"] == "profile_overview"
     assert payload["trace"]["profile_used"] is False
     assert payload["trace"]["profile_document_name"] == target_filename
-    assert payload["trace"]["fallback_reason"] == "profile_not_ready"
-    assert "还没有生成资料概览" in payload["answer"]
+    assert payload["trace"]["answer_generation"] == "profile_overview_fallback_local"
+    assert payload["trace"]["fallback_reason"].startswith("profile_overview_fallback")
+    assert payload["sources"]
+    assert payload["sources"][0]["document_name"] == target_filename
     assert "另一个企业配置优化资料" not in payload["answer"]
+
+
+def test_document_overview_falls_back_to_retrieved_chunks_without_profile():
+    client = TestClient(app)
+    token = uuid4().hex
+    response = client.post(
+        "/api/documents/ingest",
+        files={
+            "file": (
+                f"profile-fallback-local-{uuid4().hex}.txt",
+                (
+                    "资料概览 fallback 测试材料。"
+                    "这份资料主要讲 RAG 的资料导入、文本分块、向量检索、引用来源和回答生成。"
+                    f"唯一标记 {token}"
+                ).encode("utf-8"),
+                "text/plain",
+            )
+        },
+    )
+    assert response.status_code == 200
+
+    response = client.post("/api/chat", json={"question": "这份资料主要讲了什么？", "top_k": 3})
+
+    assert response.status_code == 200
+    payload = response.json()
+    trace = payload["trace"]
+    assert payload["sources"]
+    assert token in payload["answer"]
+    assert "需要先生成 document_profile" not in payload["answer"]
+    assert trace["route"] == "profile_overview"
+    assert trace["profile_used"] is False
+    assert trace["answer_generation"] == "profile_overview_fallback_local"
+    assert trace["fallback_reason"] == "profile_overview_fallback_no_ready_profile"
+    assert trace["used_source_count"] > 0
+    source = payload["sources"][0]
+    assert source["document_name"]
+    assert source["chunk_id"] is not None
+    assert source["chunk_index"] is not None
+    assert source["location"]
+    assert source["source_snippet"]
+
+
+def test_document_overview_fallback_uses_llm_when_configured(monkeypatch):
+    async def fake_post(*args, **kwargs):
+        return FakeLlmResponse("这份资料主要讲 RAG 检索增强生成流程，并说明引用来源要保留。")
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+    client = TestClient(app)
+    token = uuid4().hex
+    response = client.post(
+        "/api/documents/ingest",
+        files={
+            "file": (
+                f"profile-fallback-llm-{uuid4().hex}.txt",
+                (
+                    "LLM fallback 测试材料。"
+                    "这份资料讲 RAG 检索增强生成、知识库片段召回和引用来源展示。"
+                    f"唯一标记 {token}"
+                ).encode("utf-8"),
+                "text/plain",
+            )
+        },
+    )
+    assert response.status_code == 200
+
+    response = client.post(
+        "/api/chat",
+        json={
+            "question": "这份资料主要讲了什么？",
+            "top_k": 3,
+            "llm_config": {
+                "base_url": "https://example.invalid/v1",
+                "api_key": "secret-key-for-test",
+                "model": "test-model",
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    trace = payload["trace"]
+    assert payload["sources"]
+    assert payload["used_llm"] is True
+    assert payload["answer"] == "这份资料主要讲 RAG 检索增强生成流程，并说明引用来源要保留。"
+    assert trace["route"] == "profile_overview"
+    assert trace["profile_used"] is False
+    assert trace["llm_used"] is True
+    assert trace["answer_generation"] == "profile_overview_fallback_with_llm"
+    assert trace["fallback_reason"] is None
+    assert "secret-key-for-test" not in response.text
 
 
 def _ingest_ready_profile_document(client: TestClient, filename: str, text: str, profile: dict) -> int:
