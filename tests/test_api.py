@@ -2540,3 +2540,25 @@ def test_rag_prompt_tells_model_not_to_write_citations():
     assert "引用来源由系统自动追加" in prompt
     assert "不要自己写引用" in prompt
     assert "回答后用简短文字提示引用来源" not in prompt
+
+
+def test_rag_prompt_styles_cover_direct_inferred_weak_and_why():
+    direct = _build_rag_system_prompt("direct", None)
+    inferred = _build_rag_system_prompt("inferred", "资料中没有直接写明。")
+    weak = _build_rag_system_prompt("weak_context", "资料只提供弱相关线索。")
+    why = _build_rag_system_prompt("why_explain", None)
+
+    assert "引用来源由系统自动追加" in direct
+    assert "资料中没有直接写明" in inferred
+    assert "合理推导" in inferred
+    assert "资料只弱相关" in weak
+    assert "补充部分不是资料结论" in weak
+    assert "原因和影响" in why
+    assert "自然段" in why
+
+
+def test_rag_prompt_builder_has_single_definition():
+    service_path = settings.workspace_root / "app" / "chat" / "service.py"
+    source = service_path.read_text(encoding="utf-8")
+
+    assert source.count("def _build_rag_system_prompt(") == 1

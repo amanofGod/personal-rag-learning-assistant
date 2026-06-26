@@ -115,40 +115,6 @@ async def generate_answer_with_openai_compatible_api(
             return f"大模型调用失败，已退回本地检索回答。\n\n{fallback}", False, "llm_connection_failed"
 
 
-def _build_rag_system_prompt(prompt_style: str, notice: str | None) -> str:
-    common = (
-        "你是个人学习助手。优先参考给定资料回答。"
-        "不要编造引用，引用只能来自给定资料。"
-    )
-    if prompt_style == "why_explain":
-        return (
-            common
-            +
-            "遇到“为什么/原因”类问题时，不要逐字摘抄资料。"
-            "请用自然段解释清楚原因和影响，先直接回答问题，再把表格或段落证据转成自然解释。"
-            "不要强制使用固定标题，不要写成僵硬的模板。"
-            "可以结合资料中的工程场景说明，但不要脱离资料编造。"
-            "如果资料不足，直接说资料不足。"
-        )
-    if prompt_style == "inferred":
-        return (
-            common
-            +
-            "如果资料没有直接答案，但包含可支持推导的概念、公式、规则或定义，可以合理推导。"
-            +
-            f"回答时必须明确说明：{notice or '资料中没有直接写明，以下是基于资料概念的推导。'}"
-        )
-    if prompt_style.startswith("weak"):
-        return (
-            common
-            +
-            "如果资料只弱相关，必须先说明资料不足。"
-            +
-            "可以给出谨慎的补充解释，但必须标注补充部分不是资料结论。"
-        )
-    return common + "如果资料不足，直接说资料不足。回答后用简短文字提示引用来源。"
-
-
 async def generate_general_answer_with_openai_compatible_api(
     question: str,
     *,

@@ -106,6 +106,29 @@ python -m uvicorn app.main:app --reload
 
 首次启动会自动创建本地 `data/` 目录和 SQLite 数据库。它们已被 `.gitignore` 排除，不会提交到仓库。
 
+## Docker 本地演示
+
+Docker 入口用于本地演示和面试复现，不是生产部署方案。
+
+```powershell
+docker build -t personal-rag-learning-assistant .
+docker run --rm -p 8000:8000 personal-rag-learning-assistant
+```
+
+验证：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+```
+
+如果只在本地个人电脑演示，也可以显式传入本地 `.env`：
+
+```powershell
+docker run --rm -p 8000:8000 --env-file .env personal-rag-learning-assistant
+```
+
+`.dockerignore` 已排除 `.env`、`data/`、`.venv/`、缓存、前端依赖和个人资料，避免把密钥、数据库或上传文件打进镜像。
+
 ## 模型与 Embedding 配置
 
 不配置任何 API key 时，系统自动使用本地 hash embedding，并返回检索依据式回答。
@@ -195,6 +218,7 @@ Grounding 类型：
 .\scripts\run_dev.ps1
 .\scripts\run_tests.ps1
 .\scripts\check_project.ps1
+.\.venv\Scripts\python.exe scripts\run_eval.py --cases tests\eval_cases.json --output docs\agents\reports\latest-rag-eval.md
 ```
 
 脚本作用：
@@ -204,6 +228,40 @@ Grounding 类型：
 | `scripts/run_dev.ps1` | 启动 FastAPI 开发服务 |
 | `scripts/run_tests.ps1` | 运行后端测试 |
 | `scripts/check_project.ps1` | 执行乱码扫描、后端测试、前端 JS 语法检查和 Git 状态检查 |
+| `scripts/run_eval.py` | 运行本地隔离 RAG 评测并生成 Markdown/raw JSON 报告 |
+
+## RAG 评测
+
+项目内置一个展示级评测集：
+
+- `tests/eval_cases.json`：评测问题和预期 schema
+- `tests/fixtures/rag_eval_material.txt`：评测资料夹具
+- `scripts/run_eval.py`：隔离运行评测并生成报告
+
+运行：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_eval.py --cases tests\eval_cases.json --output docs\agents\reports\latest-rag-eval.md
+```
+
+输出：
+
+```text
+docs/agents/reports/latest-rag-eval.md
+docs/agents/reports/latest-rag-eval.raw.json
+```
+
+评测默认使用本地 hash embedding，不读取 `.env` 密钥值，不依赖真实外部 LLM 或 embedding 服务。报告包含 5 个总指标：
+
+| 指标 | 含义 |
+|---|---|
+| 检索命中率 | 需要基于资料回答的问题是否返回了来源 |
+| 引用正确率 | sources 是否命中预期章节或资料片段 |
+| 资料外问题拒答率 | 资料外问题是否没有伪造知识库引用 |
+| 追问改写成功率 | 多轮追问是否改写到预期主题 |
+| 总通过率 | 每题综合判定通过比例 |
+
+逐题详情会保留问题原文、系统回答摘要、完整回答、sources、trace、判定结果、失败原因和下一步建议。
 
 ## 验证情况
 
@@ -228,10 +286,12 @@ frontend syntax check: passed
 ```text
 personal-rag-learning-assistant/
 ├── README.md
+├── Dockerfile
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── .env.example
 ├── .gitignore
+├── .dockerignore
 ├── app/
 │   ├── agent/          # 路由、改写、支撑判断与回答策略
 │   ├── chat/           # 模型调用、提示词与回答生成
@@ -246,7 +306,13 @@ personal-rag-learning-assistant/
 │   │   └── styles.css
 │   └── index.html
 ├── scripts/            # 本地开发和验证脚本
-├── tests/              # 自动化回归测试
+│   ├── run_eval.py
+│   ├── run_dev.ps1
+│   ├── run_tests.ps1
+│   └── check_project.ps1
+├── tests/              # 自动化回归测试与 RAG 评测集
+│   ├── eval_cases.json
+│   └── fixtures/
 └── docs/               # 评测报告、版本任务单和协作记录
 ```
 

@@ -1,0 +1,20 @@
+九、NAT 技术
+NAT 的作用包括地址转换、让内网访问公网、节省公网 IP、隐藏内网结构。
+NAT 常见类型包括：静态 NAT、动态 NAT、PAT。
+NAT 有什么作用？NAT 可以做地址转换，让内网访问公网，节省公网 IP。
+
+六、Docker 基础概念与命令
+Image 是 Docker 镜像，是应用运行环境模板。Container 是容器，是镜像运行后的实例。
+Dockerfile 是构建镜像的说明书，可以把 RAG 项目的依赖、启动命令和运行环境固化成 Docker 镜像。
+Dockerfile 跟 RAG 项目的关系是：把 RAG 项目的依赖、启动命令和运行环境固化成 Docker 镜像，方便本地演示和部署。
+
+十二、SNMP 简介
+SNMP 是网络管理协议，不是路由协议。SNMP 由管理站、代理程序和 MIB 组成。
+SNMP 是什么？SNMP 是网络管理协议，用来管理网络设备状态，不负责路由选择。
+
+十一、网络管理五大功能
+网络管理五大功能分别是：故障管理、配置管理、性能管理、安全管理、计费管理。
+
+十三、OpenStack 排错
+OpenStack 常见错误包括 Connection refused、Timeout、Unauthorized、No valid host、实例 ACTIVE 但不能 ping、控制台打不开。
+OpenStack 排错要先看服务状态、端口监听、日志，因为它们能定位服务是否启动、端口是否开放、异常原因在哪里。

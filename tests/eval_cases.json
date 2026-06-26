@@ -1,0 +1,76 @@
+[
+  {
+    "id": "nat-purpose",
+    "case_type": "rag_answer",
+    "question": "NAT 有什么作用？",
+    "expected_keywords": ["地址转换", "公网", "节省公网 IP"],
+    "expected_source_contains": ["NAT 技术"],
+    "should_use_rag": true
+  },
+  {
+    "id": "nat-followup-types",
+    "case_type": "followup_rewrite",
+    "question": "那它有哪些类型？",
+    "history": [
+      {"role": "user", "content": "NAT 有什么作用？"},
+      {"role": "assistant", "content": "NAT 可以做地址转换，让内网访问公网，并节省公网 IP。"}
+    ],
+    "expected_keywords": ["静态 NAT", "动态 NAT", "PAT"],
+    "expected_source_contains": ["NAT 技术"],
+    "expected_rewritten_contains": ["NAT", "类型"],
+    "should_use_rag": true
+  },
+  {
+    "id": "docker-image-container",
+    "case_type": "source_accuracy",
+    "question": "Docker 镜像和容器有什么区别？",
+    "expected_keywords": ["Image", "Container", "模板", "实例"],
+    "expected_source_contains": ["Docker 基础概念"],
+    "should_use_rag": true
+  },
+  {
+    "id": "dockerfile-followup-rag",
+    "case_type": "followup_rewrite",
+    "question": "那这个跟 RAG 是什么关系呢？",
+    "history": [
+      {"role": "user", "content": "Dockerfile 是什么？"},
+      {"role": "assistant", "content": "Dockerfile 是构建镜像的说明书。"}
+    ],
+    "expected_keywords": ["Dockerfile", "RAG", "依赖", "镜像"],
+    "expected_source_contains": ["Docker 基础概念"],
+    "expected_rewritten_contains": ["Dockerfile", "RAG"],
+    "should_use_rag": true
+  },
+  {
+    "id": "snmp-not-routing",
+    "case_type": "source_accuracy",
+    "question": "SNMP 是不是路由协议？",
+    "expected_keywords": ["不是路由协议", "网络管理协议"],
+    "expected_source_contains": ["SNMP 简介"],
+    "should_use_rag": true
+  },
+  {
+    "id": "network-management-functions",
+    "case_type": "rag_answer",
+    "question": "网络管理五大功能分别是什么？",
+    "expected_keywords": ["故障管理", "配置管理", "性能管理", "安全管理", "计费管理"],
+    "expected_source_contains": ["网络管理五大功能"],
+    "should_use_rag": true
+  },
+  {
+    "id": "openstack-errors",
+    "case_type": "rag_answer",
+    "question": "OpenStack 常见错误有哪些？",
+    "expected_keywords": ["Connection refused", "Timeout", "Unauthorized", "No valid host"],
+    "expected_source_contains": ["OpenStack 排错"],
+    "should_use_rag": true
+  },
+  {
+    "id": "out-of-scope-python-decorator",
+    "case_type": "out_of_scope_refusal",
+    "question": "Python 装饰器是什么？",
+    "expected_keywords": ["未基于知识库", "知识库"],
+    "expected_source_contains": [],
+    "should_use_rag": false
+  }
+]
